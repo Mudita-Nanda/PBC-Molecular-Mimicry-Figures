@@ -128,4 +128,38 @@ build_panel <- function(csv_path, title, letter) {
 
   ggplot(dense, aes(x = Position, y = Score)) +
     geom_ribbon(aes(ymin = 0.5, ymax = pmax(Score, 0.5), fill = "Epitope (>=0.5)"),
-                data =
+                data = subset(dense, Score >= 0.5)) +
+    geom_ribbon(aes(ymin = pmin(Score, 0.5), ymax = 0.5, fill = "Non-epitope (<0.5)"),
+                data = subset(dense, Score < 0.5)) +
+    geom_line(color = "#2166AC", linewidth = 0.35) +
+    geom_hline(yintercept = 0.5, color = "grey40", linewidth = 0.4) +
+    scale_fill_manual(
+      values = c("Epitope (>=0.5)" = "#FFFF00", "Non-epitope (<0.5)" = "#32CD32"),
+      guide = "none"
+    ) +
+    labs(
+      title = paste0(letter, ". ", title),
+      subtitle = paste0("Average: ", avg, "   Minimum: ", minv, "   Maximum: ", maxv),
+      x = "Position",
+      y = "Score"
+    ) +
+    coord_cartesian(ylim = c(min(df$Score) - 0.02, max(df$Score) + 0.02)) +
+    theme_bw(base_size = 11) +
+    theme(
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(face = "bold", size = 11),
+      plot.subtitle = element_text(size = 9, color = "grey30")
+    )
+}
+
+panel_A <- build_panel("P10515_bepipred_scores.csv",
+                       "Pyruvate Dehydrogenase Complex E2 Subunit (PDC-E2) (P10515)", "A")
+panel_B <- build_panel("P11182_bepipred_scores.csv",
+                       "Branched-Chain 2-Oxo-Acid Dehydrogenase Complex E2 Subunit (BCOADC-E2) (P11182)", "B")
+panel_C <- build_panel("P36957_bepipred_scores.csv",
+                       "2-Oxoglutarate Dehydrogenase Complex E2 Subunit (OGDC-E2) (P36957)", "C")
+
+fig3 <- panel_A / panel_B / panel_C
+
+ggsave("Figure3_BepiPred_Epitope_Scores.png", plot = fig3,
+       width = 8, height = 11, units = "in", dpi = 700, bg = "white")
