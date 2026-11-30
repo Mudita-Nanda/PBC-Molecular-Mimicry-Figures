@@ -69,7 +69,7 @@ fig1 <- ggplot(blast_clean, aes(x = `% Identity`, y = neg_log10_E)) +
     plot.background = element_rect(fill = "white", color = NA)
   )
 
-ggsave("Figure1_BLASTp_Scatterplot.png", plot = fig1,
+ggsave("Figure1_BLASTp_Scatterplot.tiff", plot = fig1,
        width = 15, height = 10, units = "in", dpi = 700, bg = "white")
 
 # =============================================================================
@@ -109,7 +109,7 @@ fig2 <- ggplot(clustal, aes(x = Human_Autoantigen, y = Bacterial_Homolog, fill =
     panel.grid = element_blank()
   )
 
-ggsave("Figure2_ClustalOmega_Heatmap.png", plot = fig2,
+ggsave("Figure2_ClustalOmega_Heatmap.tiff", plot = fig2,
        width = 14, height = 10, units = "in", dpi = 700, bg = "white")
 
 # =============================================================================
@@ -161,5 +161,5 @@ panel_C <- build_panel("P36957_bepipred_scores.csv",
 
 fig3 <- panel_A / panel_B / panel_C
 
-ggsave("Figure3_BepiPred_Epitope_Scores.png", plot = fig3,
+ggsave("Figure3_BepiPred_Epitope_Scores.tiff", plot = fig3,
        width = 8, height = 11, units = "in", dpi = 700, bg = "white")
