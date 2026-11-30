@@ -25,7 +25,6 @@ library(patchwork)
 # FIGURE 1: BLASTp local alignment scatter plot
 # Input: PBC_Blast_Analysis.xlsx
 # =============================================================================
-setwd("path/to/your/data_folder")
 blast_raw <- read_excel("PBC_Blast_Analysis.xlsx", sheet = 1)
 
 # Note: "% Identity" and "Coverage" are stored as proportions (0-1) in the Excel file
@@ -50,8 +49,11 @@ blast_clean <- blast_raw %>%
 
 fig1 <- ggplot(blast_clean, aes(x = `% Identity`, y = neg_log10_E)) +
   geom_point(aes(size = Coverage_pct, color = Coverage_pct), alpha = 0.85) +
-  scale_color_gradient(low = "#6BAED6", high = "#08306B", name = "Coverage (%)") +
-  scale_size_continuous(range = c(2, 8), name = "Coverage (%)") +
+  scale_color_gradient(low = "#6BAED6", high = "#08306B", name = "Coverage (%)",
+                       limits = c(40, 90), breaks = seq(40, 90, 10)) +
+  scale_size_continuous(range = c(2, 8), name = "Coverage (%)",
+                        limits = c(40, 90), breaks = seq(40, 90, 10)) +
+  guides(color = guide_legend(), size = guide_legend()) +
   facet_wrap(~ Autoantigen_short, nrow = 1) +
   labs(
     title = "Sequence similarity between human autoantigens and bacterial homologs",
@@ -102,8 +104,8 @@ fig2 <- ggplot(clustal, aes(x = Human_Autoantigen, y = Bacterial_Homolog, fill =
   ) +
   theme_minimal(base_size = 14) +
   theme(
-    axis.text.x = element_text(angle = 20, hjust = 1, face = "italic", size = 9),
-    axis.text.y = element_text(face = "italic", size = 9),
+    axis.text.x = element_text(angle = 20, hjust = 1, face = "italic", size = 10),
+    axis.text.y = element_text(face = "italic", size = 12),
     panel.grid = element_blank()
   )
 
@@ -126,38 +128,4 @@ build_panel <- function(csv_path, title, letter) {
 
   ggplot(dense, aes(x = Position, y = Score)) +
     geom_ribbon(aes(ymin = 0.5, ymax = pmax(Score, 0.5), fill = "Epitope (>=0.5)"),
-                data = subset(dense, Score >= 0.5)) +
-    geom_ribbon(aes(ymin = pmin(Score, 0.5), ymax = 0.5, fill = "Non-epitope (<0.5)"),
-                data = subset(dense, Score < 0.5)) +
-    geom_line(color = "#2166AC", linewidth = 0.35) +
-    geom_hline(yintercept = 0.5, color = "grey40", linewidth = 0.4) +
-    scale_fill_manual(
-      values = c("Epitope (>=0.5)" = "#FFFF00", "Non-epitope (<0.5)" = "#32CD32"),
-      guide = "none"
-    ) +
-    labs(
-      title = paste0(letter, ". ", title),
-      subtitle = paste0("Average: ", avg, "   Minimum: ", minv, "   Maximum: ", maxv),
-      x = "Position",
-      y = "Score"
-    ) +
-    coord_cartesian(ylim = c(min(df$Score) - 0.02, max(df$Score) + 0.02)) +
-    theme_bw(base_size = 11) +
-    theme(
-      panel.grid.minor = element_blank(),
-      plot.title = element_text(face = "bold", size = 11),
-      plot.subtitle = element_text(size = 9, color = "grey30")
-    )
-}
-
-panel_A <- build_panel("P10515_bepipred_scores.csv",
-                       "Pyruvate Dehydrogenase Complex E2 Subunit (PDC-E2) (P10515)", "A")
-panel_B <- build_panel("P11182_bepipred_scores.csv",
-                       "Branched-Chain 2-Oxo-Acid Dehydrogenase Complex E2 Subunit (BCOADC-E2) (P11182)", "B")
-panel_C <- build_panel("P36957_bepipred_scores.csv",
-                       "2-Oxoglutarate Dehydrogenase Complex E2 Subunit (OGDC-E2) (P36957)", "C")
-
-fig3 <- panel_A / panel_B / panel_C
-
-ggsave("Figure3_BepiPred_Epitope_Scores.png", plot = fig3,
-       width = 8, height = 11, units = "in", dpi = 700, bg = "white")
+                data =
